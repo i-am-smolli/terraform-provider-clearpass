@@ -181,5 +181,5 @@ The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/c
 
 ```shell
 # Admin privileges can be imported using their numeric ID
-terraform import clearpass_admin_privilege.full_admin 123
+terraform import clearpass_admin_privilege.full_admin 3010
 ```
