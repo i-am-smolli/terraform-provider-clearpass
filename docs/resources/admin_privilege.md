@@ -3,31 +3,183 @@
 page_title: "clearpass_admin_privilege Resource - terraform-provider-clearpass"
 subcategory: ""
 description: |-
-  Manages ClearPass administrative privileges. Admin privileges define access levels to various ClearPass Policy Manager and Insight modules.
+  Manages ClearPass administrative privileges. Admin privileges define access levels to various ClearPass Policy Manager (CPPM) and Insight modules. They control whether administrators have Read (R), Read/Write (RW), or Read/Write/Delete (RWD) permissions for configuration, monitoring, administration, and dashboard modules.
 ---
 
 # clearpass_admin_privilege (Resource)
 
-Manages ClearPass administrative privileges. Admin privileges define access levels to various ClearPass Policy Manager and Insight modules.
+Manages ClearPass administrative privileges. Admin privileges define access levels to various ClearPass Policy Manager (CPPM) and Insight modules. They control whether administrators have Read (`R`), Read/Write (`RW`), or Read/Write/Delete (`RWD`) permissions for configuration, monitoring, administration, and dashboard modules.
 
+## Example Usage
 
+```terraform
+# Comprehensive Admin Privilege with all possible configuration attributes and granular permissions
+resource "clearpass_admin_privilege" "full_admin" {
+  name                   = "Full-Custom-Admin"
+  description            = "Managed by Terraform - full administrative privileges with granular module permissions"
+  access_type            = "FULL"
+  allow_passwords        = false
+  allow_security_configs = true
+
+  cppm_privileges = {
+    "adm"               = "RW"
+    "adm.accts"         = "RW"
+    "adm.cm"            = "R"
+    "adm.cm.crl"        = "RW"
+    "adm.cm.ctl"        = "RWD"
+    "adm.cm.mc"         = "RW"
+    "adm.di"            = "RW"
+    "adm.di.ad"         = "RW"
+    "adm.di.at"         = "R"
+    "adm.di.csa"        = "RWD"
+    "adm.di.cwh"        = "RW"
+    "adm.di.df"         = "RW"
+    "adm.di.ied"        = "R"
+    "adm.di.ocs"        = "RWD"
+    "adm.di.rcd"        = "RW"
+    "adm.di.rd"         = "R"
+    "adm.di.td"         = "RWD"
+    "adm.mg"            = "RW"
+    "adm.mg.li"         = "RW"
+    "adm.mg.ls"         = "RWD"
+    "adm.mg.opt"        = "RWD"
+    "adm.mg.sc"         = "R"
+    "adm.mg.sf"         = "R"
+    "adm.po"            = "R"
+    "adm.po.aas"        = "RW"
+    "adm.po.cp"         = "RWD"
+    "adm.po.es"         = "RWD"
+    "adm.su"            = "RW"
+    "adm.su.cs"         = "R"
+    "adm.su.doc"        = "RWD"
+    "adm.su.ra"         = "RW"
+    "adm.us"            = "R"
+    "adm.us.ap"         = "RWD"
+    "adm.us.au"         = "RW"
+    "adm.xs"            = "R"
+    "adm.xs.cs"         = "RWD"
+    "adm.xs.es"         = "RWD"
+    "adm.xs.fb"         = "R"
+    "adm.xs.me"         = "RW"
+    "adm.xs.st"         = "RW"
+    "adm.xs.sx"         = "R"
+    "con"               = "RW"
+    "con.au"            = "RWD"
+    "con.au.am"         = "R"
+    "con.au.as"         = "RW"
+    "con.en"            = "RW"
+    "con.en.epo"        = "RWD"
+    "con.en.epr"        = "RW"
+    "con.id"            = "R"
+    "con.id.ep"         = "R"
+    "con.id.lu"         = "R"
+    "con.id.rm"         = "RW"
+    "con.id.rs"         = "R"
+    "con.id.sh"         = "RW"
+    "con.id.sso"        = "RW"
+    "con.nw"            = "R"
+    "con.nw.ies"        = "R"
+    "con.nw.nd"         = "RW"
+    "con.nw.ng"         = "R"
+    "con.ps"            = "RW"
+    "con.pv"            = "R"
+    "con.pv.au"         = "R"
+    "con.pv.in"         = "RW"
+    "con.pv.so"         = "RW"
+    "con.scn"           = "R"
+    "con.se"            = "RW"
+    "con.sh"            = "R"
+    "dnd"               = "RW"
+    "mon"               = "R"
+    "mon.av"            = "R"
+    "mon.bl"            = "R"
+    "mon.df"            = "RWD"
+    "mon.ev"            = "RW"
+    "mon.li"            = "RW"
+    "mon.li.ac"         = "R"
+    "mon.li.ad"         = "R"
+    "mon.li.ag"         = "RWD"
+    "mon.li.sp"         = "R"
+    "mon.li.sy"         = "RWD"
+    "mon.nw"            = "RWD"
+    "mon.nw.disc"       = "RW"
+    "mon.nw.discImport" = "RWD"
+    "mon.nw.ep"         = "R"
+  }
+
+  insight_privileges = {
+    "insight_administration" = "RW"
+    "insight_alerts"         = "RW"
+    "insight_dashboard"      = "RW"
+    "insight_inventory"      = "RW"
+    "insight_reports"        = "RW"
+  }
+}
+
+# Scoped privilege example: Help Desk Operator with monitoring permissions
+resource "clearpass_admin_privilege" "helpdesk" {
+  name                   = "HelpDesk-Operator"
+  description            = "Help desk staff with Access Tracker and Live Monitoring permissions"
+  access_type            = "UI"
+  allow_passwords        = false
+  allow_security_configs = false
+
+  cppm_privileges = {
+    "mon"       = "R"
+    "mon.li"    = "RW"
+    "mon.li.ad" = "R"
+    "mon.li.ac" = "R"
+    "mon.li.ag" = "RWD"
+    "mon.li.sy" = "RWD"
+  }
+
+  insight_privileges = {
+    "insight_dashboard" = "R"
+    "insight_reports"   = "R"
+  }
+}
+```
 
 <!-- schema generated by tfplugindocs -->
 ## Schema
 
 ### Required
 
-- `cppm_privileges` (Map of String) Privilege list for ClearPass Policy Manager in JSON object format (e.g., {'con:RWD': 'RW', 'mon': 'R'}).
-- `name` (String) Unique name of the admin privilege.
+- `cppm_privileges` (Map of String) Map of ClearPass Policy Manager task/module IDs to permission levels. Valid permission levels are `R` (Read), `RW` (Read/Write), or `RWD` (Read/Write/Delete).
+
+Common top-level module task IDs include:
+- `adm`: Administration (includes sub-tasks such as `adm.accts`, `adm.cm.*` for certificates, `adm.di.*` for diagnostics, `adm.mg.*` for server manager, `adm.po.*` for policy manager admin, `adm.su.*` for support, `adm.us.*` for admin users/privileges, `adm.xs.*` for external servers)
+- `con`: Configuration (includes sub-tasks such as `con.au.*` for auth methods/sources, `con.en.*` for enforcement profiles/policies, `con.id.*` for identity/users/roles, `con.nw.*` for network devices/groups, `con.ps`, `con.pv.*`, `con.se` for services, `con.sh`)
+- `mon`: Monitoring (includes sub-tasks such as `mon.av` for audit viewer, `mon.bl` for blacklist, `mon.df`, `mon.ev` for event viewer, `mon.li.*` for live monitoring/Access Tracker, `mon.nw.*` for network discovery)
+- `dnd`: Dashboard
+- `name` (String) Unique name of the admin privilege (e.g., `Super Administrator`, `Network Administrator`, `Help Desk`).
 
 ### Optional
 
-- `access_type` (String) Property to decide the access type of the user (UI, API, FULL).
-- `allow_passwords` (Boolean) If selected, all passwords may be displayed in the response.
-- `allow_security_configs` (Boolean) If selected, Admin user will have access to security configuration.
-- `description` (String) Description of the admin privilege.
-- `insight_privileges` (Map of String) Privilege list for ClearPass Insight in JSON object format (e.g., {'report': 'RWD', 'dashboard': 'RW'}).
+- `access_type` (String) Access type allowed for users assigned this privilege. Valid values are `UI` (web interface only), `API` (REST API only), or `FULL` (both UI and API access). Defaults to `FULL` in ClearPass.
+- `allow_passwords` (Boolean) Whether passwords may be displayed in ClearPass API and UI responses for users with this privilege. Defaults to `false`.
+- `allow_security_configs` (Boolean) Whether admin users assigned this privilege have access to security configuration settings. Defaults to `false`.
+- `description` (String) Human-readable description explaining the admin privilege's purpose and intended use.
+- `insight_privileges` (Map of String) Map of ClearPass Insight module names to permission levels. Valid permission levels are `R` (Read), `RW` (Read/Write), or `RWD` (Read/Write/Delete).
+
+Valid Insight module keys are:
+- `insight_administration`: Insight system and server administration
+- `insight_alerts`: Real-time alert monitoring and thresholds
+- `insight_dashboard`: Graphical dashboards and widgets
+- `insight_inventory`: Device profiling and network inventory
+- `insight_reports`: Scheduled and on-demand report generation
 
 ### Read-Only
 
 - `id` (Number) Numeric ID of the admin privilege assigned by ClearPass. Used as the Terraform resource ID.
+
+## Import
+
+Import is supported using the following syntax:
+
+The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+
+```shell
+# Admin privileges can be imported using their numeric ID
+terraform import clearpass_admin_privilege.full_admin 123
+```

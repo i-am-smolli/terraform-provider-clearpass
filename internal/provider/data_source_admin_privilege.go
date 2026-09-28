@@ -60,29 +60,29 @@ func (d *adminPrivilegeDataSource) Schema(_ context.Context, _ datasource.Schema
 				Computed:            true,
 			},
 			"description": schema.StringAttribute{
-				MarkdownDescription: "Description of the admin privilege.",
+				MarkdownDescription: "Human-readable description of the admin privilege.",
 				Computed:            true,
 			},
 			"access_type": schema.StringAttribute{
-				MarkdownDescription: "Access type of the admin privilege (UI, API, FULL).",
+				MarkdownDescription: "Access type allowed for users assigned this privilege (`UI`, `API`, `FULL`).",
 				Computed:            true,
 			},
 			"cppm_privileges": schema.MapAttribute{
-				MarkdownDescription: "Privilege list for ClearPass Policy Manager in JSON object format.",
+				MarkdownDescription: "Map of ClearPass Policy Manager task/module IDs to permission levels (`R`, `RW`, `RWD`).",
 				Computed:            true,
 				ElementType:         types.StringType,
 			},
 			"insight_privileges": schema.MapAttribute{
-				MarkdownDescription: "Privilege list for ClearPass Insight in JSON object format.",
+				MarkdownDescription: "Map of ClearPass Insight module names to permission levels (`R`, `RW`, `RWD`).",
 				Computed:            true,
 				ElementType:         types.StringType,
 			},
 			"allow_passwords": schema.BoolAttribute{
-				MarkdownDescription: "Whether passwords may be displayed in responses.",
+				MarkdownDescription: "Whether passwords may be displayed in API and UI responses.",
 				Computed:            true,
 			},
 			"allow_security_configs": schema.BoolAttribute{
-				MarkdownDescription: "Whether the user has access to security configuration.",
+				MarkdownDescription: "Whether the user has access to security configuration settings.",
 				Computed:            true,
 			},
 		},

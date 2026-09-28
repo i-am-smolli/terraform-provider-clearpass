@@ -7,6 +7,7 @@ import (
 
 	"terraform-provider-clearpass/internal/client"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -54,32 +55,38 @@ func (r *adminPrivilegeResource) Metadata(ctx context.Context, req resource.Meta
 // Schema defines the HCL attributes for the resource.
 func (r *adminPrivilegeResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		Description: "Manages ClearPass administrative privileges. Admin privileges define access levels to various ClearPass Policy Manager and Insight modules.",
+		Description: "Manages ClearPass administrative privileges. Admin privileges define access levels to various ClearPass Policy Manager (CPPM) and Insight modules.",
+		MarkdownDescription: "Manages ClearPass administrative privileges. Admin privileges define access levels to various ClearPass Policy Manager (CPPM) and Insight modules. " +
+			"They control whether administrators have Read (`R`), Read/Write (`RW`), or Read/Write/Delete (`RWD`) permissions for configuration, monitoring, administration, and dashboard modules.",
 
 		Attributes: map[string]schema.Attribute{
 			"id": schema.Int64Attribute{
-				Description: "Numeric ID of the admin privilege assigned by ClearPass. Used as the Terraform resource ID.",
-				Computed:    true,
+				Description:         "Numeric ID of the admin privilege assigned by ClearPass. Used as the Terraform resource ID.",
+				MarkdownDescription: "Numeric ID of the admin privilege assigned by ClearPass. Used as the Terraform resource ID.",
+				Computed:            true,
 				PlanModifiers: []planmodifier.Int64{
 					int64planmodifier.UseStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
-				Description: "Unique name of the admin privilege.",
-				Required:    true,
+				Description:         "Unique name of the admin privilege.",
+				MarkdownDescription: "Unique name of the admin privilege (e.g., `Super Administrator`, `Network Administrator`, `Help Desk`).",
+				Required:            true,
 			},
 			"description": schema.StringAttribute{
-				Description: "Description of the admin privilege.",
-				Optional:    true,
-				Computed:    true,
+				Description:         "Description of the admin privilege.",
+				MarkdownDescription: "Human-readable description explaining the admin privilege's purpose and intended use.",
+				Optional:            true,
+				Computed:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"access_type": schema.StringAttribute{
-				Description: "Property to decide the access type of the user (UI, API, FULL).",
-				Optional:    true,
-				Computed:    true,
+				Description:         "Property to decide the access type of the user (UI, API, FULL).",
+				MarkdownDescription: "Access type allowed for users assigned this privilege. Valid values are `UI` (web interface only), `API` (REST API only), or `FULL` (both UI and API access). Defaults to `FULL` in ClearPass.",
+				Optional:            true,
+				Computed:            true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -88,27 +95,52 @@ func (r *adminPrivilegeResource) Schema(ctx context.Context, req resource.Schema
 				},
 			},
 			"cppm_privileges": schema.MapAttribute{
-				Description: "Privilege list for ClearPass Policy Manager in JSON object format (e.g., {'con:RWD': 'RW', 'mon': 'R'}).",
+				Description: "Privilege list for ClearPass Policy Manager tasks and permission levels (R, RW, RWD).",
+				MarkdownDescription: "Map of ClearPass Policy Manager task/module IDs to permission levels. Valid permission levels are `R` (Read), `RW` (Read/Write), or `RWD` (Read/Write/Delete).\n\n" +
+					"Common top-level module task IDs include:\n" +
+					"- `adm`: Administration (includes sub-tasks such as `adm.accts`, `adm.cm.*` for certificates, `adm.di.*` for diagnostics, `adm.mg.*` for server manager, `adm.po.*` for policy manager admin, `adm.su.*` for support, `adm.us.*` for admin users/privileges, `adm.xs.*` for external servers)\n" +
+					"- `con`: Configuration (includes sub-tasks such as `con.au.*` for auth methods/sources, `con.en.*` for enforcement profiles/policies, `con.id.*` for identity/users/roles, `con.nw.*` for network devices/groups, `con.ps`, `con.pv.*`, `con.se` for services, `con.sh`)\n" +
+					"- `mon`: Monitoring (includes sub-tasks such as `mon.av` for audit viewer, `mon.bl` for blacklist, `mon.df`, `mon.ev` for event viewer, `mon.li.*` for live monitoring/Access Tracker, `mon.nw.*` for network discovery)\n" +
+					"- `dnd`: Dashboard",
 				Required:    true,
 				ElementType: types.StringType,
+				Validators: []validator.Map{
+					mapvalidator.ValueStringsAre(
+						stringvalidator.OneOf("R", "RW", "RWD"),
+					),
+				},
 			},
 			"insight_privileges": schema.MapAttribute{
-				Description: "Privilege list for ClearPass Insight in JSON object format (e.g., {'report': 'RWD', 'dashboard': 'RW'}).",
+				Description: "Privilege list for ClearPass Insight modules and permission levels (R, RW, RWD).",
+				MarkdownDescription: "Map of ClearPass Insight module names to permission levels. Valid permission levels are `R` (Read), `RW` (Read/Write), or `RWD` (Read/Write/Delete).\n\n" +
+					"Valid Insight module keys are:\n" +
+					"- `insight_administration`: Insight system and server administration\n" +
+					"- `insight_alerts`: Real-time alert monitoring and thresholds\n" +
+					"- `insight_dashboard`: Graphical dashboards and widgets\n" +
+					"- `insight_inventory`: Device profiling and network inventory\n" +
+					"- `insight_reports`: Scheduled and on-demand report generation",
 				Optional:    true,
 				ElementType: types.StringType,
+				Validators: []validator.Map{
+					mapvalidator.ValueStringsAre(
+						stringvalidator.OneOf("R", "RW", "RWD"),
+					),
+				},
 			},
 			"allow_passwords": schema.BoolAttribute{
-				Description: "If selected, all passwords may be displayed in the response.",
-				Optional:    true,
-				Computed:    true,
+				Description:         "If selected, all passwords may be displayed in the response.",
+				MarkdownDescription: "Whether passwords may be displayed in ClearPass API and UI responses for users with this privilege. Defaults to `false`.",
+				Optional:            true,
+				Computed:            true,
 				PlanModifiers: []planmodifier.Bool{
 					boolplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"allow_security_configs": schema.BoolAttribute{
-				Description: "If selected, Admin user will have access to security configuration.",
-				Optional:    true,
-				Computed:    true,
+				Description:         "If selected, Admin user will have access to security configuration.",
+				MarkdownDescription: "Whether admin users assigned this privilege have access to security configuration settings. Defaults to `false`.",
+				Optional:            true,
+				Computed:            true,
 				PlanModifiers: []planmodifier.Bool{
 					boolplanmodifier.UseStateForUnknown(),
 				},
@@ -286,13 +318,13 @@ func (r *adminPrivilegeResource) Update(ctx context.Context, req resource.Update
 
 	apiPayload := &client.AdminPrivilegeUpdate{}
 
-	if !plan.Name.IsUnknown() {
+	if !plan.Name.IsNull() && !plan.Name.IsUnknown() {
 		apiPayload.Name = plan.Name.ValueString()
 	}
-	if !plan.Description.IsUnknown() {
+	if !plan.Description.IsNull() && !plan.Description.IsUnknown() {
 		apiPayload.Description = plan.Description.ValueString()
 	}
-	if !plan.AccessType.IsUnknown() {
+	if !plan.AccessType.IsNull() && !plan.AccessType.IsUnknown() {
 		apiPayload.AccessType = plan.AccessType.ValueString()
 	}
 
@@ -316,12 +348,12 @@ func (r *adminPrivilegeResource) Update(ctx context.Context, req resource.Update
 		apiPayload.InsightPrivileges = insight
 	}
 
-	if !plan.AllowPasswords.IsUnknown() {
+	if !plan.AllowPasswords.IsNull() && !plan.AllowPasswords.IsUnknown() {
 		val := plan.AllowPasswords.ValueBool()
 		apiPayload.AllowPasswords = &val
 	}
 
-	if !plan.AllowSecurityConfigs.IsUnknown() {
+	if !plan.AllowSecurityConfigs.IsNull() && !plan.AllowSecurityConfigs.IsUnknown() {
 		val := plan.AllowSecurityConfigs.ValueBool()
 		apiPayload.AllowSecurityConfigs = &val
 	}

@@ -23,6 +23,8 @@ func TestAccAdminPrivilegeResource(t *testing.T) {
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "access_type", "FULL"),
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "cppm_privileges.con", "RW"),
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "cppm_privileges.mon", "R"),
+					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "insight_privileges.insight_dashboard", "RW"),
+					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "insight_privileges.insight_reports", "R"),
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "allow_passwords", "false"),
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "allow_security_configs", "true"),
 					resource.TestCheckResourceAttrSet("clearpass_admin_privilege.test", "id"),
@@ -37,6 +39,8 @@ func TestAccAdminPrivilegeResource(t *testing.T) {
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "access_type", "UI"),
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "cppm_privileges.con", "RWD"),
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "cppm_privileges.mon", "RW"),
+					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "insight_privileges.insight_dashboard", "RWD"),
+					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "insight_privileges.insight_reports", "RW"),
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "allow_passwords", "true"),
 					resource.TestCheckResourceAttr("clearpass_admin_privilege.test", "allow_security_configs", "false"),
 				),
@@ -61,6 +65,10 @@ resource "clearpass_admin_privilege" "test" {
     "con" = "RW"
     "mon" = "R"
   }
+  insight_privileges = {
+    "insight_dashboard" = "RW"
+    "insight_reports"   = "R"
+  }
   allow_passwords        = false
   allow_security_configs = true
 }
@@ -76,6 +84,10 @@ resource "clearpass_admin_privilege" "test" {
   cppm_privileges = {
     "con" = "RWD"
     "mon" = "RW"
+  }
+  insight_privileges = {
+    "insight_dashboard" = "RWD"
+    "insight_reports"   = "RW"
   }
   allow_passwords        = true
   allow_security_configs = false
