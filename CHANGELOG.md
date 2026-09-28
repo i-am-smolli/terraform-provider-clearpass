@@ -5,13 +5,14 @@ All notable changes to this project will be documented in this file. All dates a
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [v0.0.10] - UNRELEASED
+## [v0.0.10] - 28-09-2026
 
 ### Added
 - Added resource for Admin Privilege (`clearpass_admin_privilege`).
 - Added data sources for Admin Privilege (`clearpass_admin_privilege`, `clearpass_admin_privileges`).
 - Added data sources for Network Devices (`clearpass_network_devices`).
 - Added data sources for Network Device Groups (`clearpass_network_device_groups`).
+- Added a guide on how to get the IDs for importing resources. 
 
 ### Fixed
 - Fixed an issue where `clearpass_network_device` would return an inconsistent result error when `onconnect_enforcement` was configured as disabled.
