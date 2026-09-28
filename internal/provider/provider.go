@@ -22,7 +22,7 @@ type clearpassProvider struct {
 	version string
 }
 
-const testedClearPassVersion = "6.12.7.308288"
+const testedClearPassVersion = "6.12.8.309421"
 
 // providerModel defines the provider configuration data model.
 // This is what the user will type in the provider { ... } block.
